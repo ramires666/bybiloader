@@ -1,0 +1,602 @@
+{% extends "base.html" %}
+
+{% block title %}Settings{% endblock %}
+
+{% block head %}
+<style>
+    .settings-card {
+        transition: all 0.3s ease;
+    }
+    .settings-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .form-label {
+        font-weight: 500;
+    }
+    .form-switch {
+        padding-left: 2.5rem;
+    }
+    .form-switch .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+        margin-left: -2.5rem;
+    }
+    .nav-tabs .nav-link {
+        color: #495057;
+    }
+    .nav-tabs .nav-link.active {
+        font-weight: 500;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h2">Settings</h1>
+        <p class="text-muted">Configure application settings and preferences</p>
+    </div>
+</div>
+
+<!-- Settings Tabs -->
+<ul class="nav nav-tabs mb-4" id="settingsTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button" role="tab" aria-controls="general" aria-selected="true">
+            <i class="fas fa-cog me-2"></i> General
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="download-tab" data-bs-toggle="tab" data-bs-target="#download" type="button" role="tab" aria-controls="download" aria-selected="false">
+            <i class="fas fa-download me-2"></i> Download
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="data-tab" data-bs-toggle="tab" data-bs-target="#data" type="button" role="tab" aria-controls="data" aria-selected="false">
+            <i class="fas fa-database me-2"></i> Data
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="notifications-tab" data-bs-toggle="tab" data-bs-target="#notifications" type="button" role="tab" aria-controls="notifications" aria-selected="false">
+            <i class="fas fa-bell me-2"></i> Notifications
+        </button>
+    </li>
+</ul>
+
+<!-- Tab Content -->
+<div class="tab-content" id="settingsTabsContent">
+    <!-- General Settings -->
+    <div class="tab-pane fade show active" id="general" role="tabpanel" aria-labelledby="general-tab">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Application Settings</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="general-settings-form">
+                            <div class="mb-3">
+                                <label for="app-theme" class="form-label">Application Theme</label>
+                                <select class="form-select" id="app-theme">
+                                    <option value="light">Light</option>
+                                    <option value="dark">Dark</option>
+                                    <option value="auto">System Default</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="date-format" class="form-label">Date Format</label>
+                                <select class="form-select" id="date-format">
+                                    <option value="mm/dd/yyyy">MM/DD/YYYY</option>
+                                    <option value="dd/mm/yyyy">DD/MM/YYYY</option>
+                                    <option value="yyyy-mm-dd">YYYY-MM-DD</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label for="time-format" class="form-label">Time Format</label>
+                                <select class="form-select" id="time-format">
+                                    <option value="12h">12-hour</option>
+                                    <option value="24h">24-hour</option>
+                                </select>
+                            </div>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="auto-refresh" checked>
+                                <label class="form-check-label" for="auto-refresh">
+                                    Auto-refresh dashboard data
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label for="refresh-interval" class="form-label">Refresh Interval (seconds)</label>
+                                <input type="number" class="form-control" id="refresh-interval" min="5" max="300" value="30">
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">System Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th scope="row">Application Version</th>
+                                <td>1.0.0</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Database Type</th>
+                                <td id="database-type">PostgreSQL</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Data Directory</th>
+                                <td id="data-directory">-</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Last Updated</th>
+                                <td id="last-updated">-</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Download Settings -->
+    <div class="tab-pane fade" id="download" role="tabpanel" aria-labelledby="download-tab">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Download Configuration</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="download-settings-form">
+                            <div class="mb-3">
+                                <label for="download-threads" class="form-label">Download Threads</label>
+                                <input type="number" class="form-control" id="download-threads" min="1" max="50" value="10">
+                                <div class="form-text">Number of concurrent downloads (1-50)</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="download-timeout" class="form-label">Download Timeout (seconds)</label>
+                                <input type="number" class="form-control" id="download-timeout" min="5" max="300" value="30">
+                                <div class="form-text">Maximum time to wait for a download (5-300 seconds)</div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="max-retry-attempts" class="form-label">Max Retry Attempts</label>
+                                <input type="number" class="form-control" id="max-retry-attempts" min="0" max="10" value="3">
+                                <div class="form-text">Number of times to retry failed downloads (0-10)</div>
+                            </div>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="auto-download" checked>
+                                <label class="form-check-label" for="auto-download">
+                                    Enable automatic downloads
+                                </label>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Download Status</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label">Current Downloads</label>
+                            <div class="list-group" id="current-downloads">
+                                <div class="list-group-item">
+                                    <div class="d-flex w-100 justify-content-between">
+                                        <h6 class="mb-1">No active downloads</h6>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-outline-danger" id="cancel-all-downloads">
+                                <i class="fas fa-times-circle me-2"></i> Cancel All Downloads
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Data Settings -->
+    <div class="tab-pane fade" id="data" role="tabpanel" aria-labelledby="data-tab">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Data Management</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="data-settings-form">
+                            <div class="mb-3">
+                                <label for="data-retention-days" class="form-label">Data Retention (days)</label>
+                                <input type="number" class="form-control" id="data-retention-days" min="1" max="365" value="30">
+                                <div class="form-text">Keep data for this many days (1-365)</div>
+                            </div>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="auto-cleanup" checked>
+                                <label class="form-check-label" for="auto-cleanup">
+                                    Enable automatic data cleanup
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label for="cleanup-frequency" class="form-label">Cleanup Frequency</label>
+                                <select class="form-select" id="cleanup-frequency">
+                                    <option value="daily">Daily</option>
+                                    <option value="weekly">Weekly</option>
+                                    <option value="monthly">Monthly</option>
+                                </select>
+                            </div>
+                            <div class="d-grid gap-2">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i> Save Changes
+                                </button>
+                                <button type="button" class="btn btn-outline-warning" id="cleanup-now">
+                                    <i class="fas fa-broom me-2"></i> Cleanup Now
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Database Statistics</h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="database-stats">
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2">Loading database statistics...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Notifications Settings -->
+    <div class="tab-pane fade" id="notifications" role="tabpanel" aria-labelledby="notifications-tab">
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Notification Preferences</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="notification-settings-form">
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="download-complete-notifications" checked>
+                                <label class="form-check-label" for="download-complete-notifications">
+                                    Download complete notifications
+                                </label>
+                            </div>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="error-notifications" checked>
+                                <label class="form-check-label" for="error-notifications">
+                                    Error notifications
+                                </label>
+                            </div>
+                            <div class="mb-3 form-check form-switch">
+                                <input class="form-check-input" type="checkbox" id="system-notifications">
+                                <label class="form-check-label" for="system-notifications">
+                                    System notifications
+                                </label>
+                            </div>
+                            <div class="mb-3">
+                                <label for="notification-sound" class="form-label">Notification Sound</label>
+                                <select class="form-select" id="notification-sound">
+                                    <option value="default">Default</option>
+                                    <option value="chime">Chime</option>
+                                    <option value="bell">Bell</option>
+                                    <option value="none">None</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card settings-card h-100">
+                    <div class="card-header">
+                        <h5 class="mb-0">Test Notifications</h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">Test if notifications are working properly:</p>
+                        <div class="d-grid gap-2">
+                            <button class="btn btn-outline-info" id="test-download-notification">
+                                <i class="fas fa-download me-2"></i> Test Download Notification
+                            </button>
+                            <button class="btn btn-outline-danger" id="test-error-notification">
+                                <i class="fas fa-exclamation-triangle me-2"></i> Test Error Notification
+                            </button>
+                            <button class="btn btn-outline-secondary" id="test-system-notification">
+                                <i class="fas fa-info-circle me-2"></i> Test System Notification
+                            </button>
+                        </div>
+                        <div class="mt-3">
+                            <div class="form-text">
+                                Note: Browser notifications require permission. You may be prompted to allow notifications when testing.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Success Toast -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 11">
+    <div id="success-toast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-success text-white">
+            <i class="fas fa-check-circle me-2"></i>
+            <strong class="me-auto">Success</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Close"></button>
+        </div>
+        <div class="toast-body">
+            Settings saved successfully!
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // DOM elements
+    const generalSettingsForm = document.getElementById('general-settings-form');
+    const downloadSettingsForm = document.getElementById('download-settings-form');
+    const dataSettingsForm = document.getElementById('data-settings-form');
+    const notificationSettingsForm = document.getElementById('notification-settings-form');
+    const cancelAllDownloadsBtn = document.getElementById('cancel-all-downloads');
+    const cleanupNowBtn = document.getElementById('cleanup-now');
+    const testDownloadNotificationBtn = document.getElementById('test-download-notification');
+    const testErrorNotificationBtn = document.getElementById('test-error-notification');
+    const testSystemNotificationBtn = document.getElementById('test-system-notification');
+    const databaseStats = document.getElementById('database-stats');
+    const dataDirectory = document.getElementById('data-directory');
+    const lastUpdated = document.getElementById('last-updated');
+    const successToast = new bootstrap.Toast(document.getElementById('success-toast'));
+    
+    // Initialize page
+    document.addEventListener('DOMContentLoaded', function() {
+        loadCurrentSettings();
+        loadDatabaseStatistics();
+        
+        // Event listeners
+        generalSettingsForm.addEventListener('submit', handleGeneralSettingsSubmit);
+        downloadSettingsForm.addEventListener('submit', handleDownloadSettingsSubmit);
+        dataSettingsForm.addEventListener('submit', handleDataSettingsSubmit);
+        notificationSettingsForm.addEventListener('submit', handleNotificationSettingsSubmit);
+        cancelAllDownloadsBtn.addEventListener('click', cancelAllDownloads);
+        cleanupNowBtn.addEventListener('click', cleanupDataNow);
+        testDownloadNotificationBtn.addEventListener('click', () => testNotification('Download complete'));
+        testErrorNotificationBtn.addEventListener('click', () => testNotification('Error occurred'));
+        testSystemNotificationBtn.addEventListener('click', () => testNotification('System information'));
+    });
+    
+    // Load current settings
+    function loadCurrentSettings() {
+        fetch('/api/settings')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const settings = data.data;
+                    
+                    // Update form fields
+                    document.getElementById('download-threads').value = settings.download_threads || 10;
+                    document.getElementById('data-retention-days').value = settings.data_retention_days || 30;
+                    document.getElementById('database-type').textContent = 'PostgreSQL'; // Hardcoded for now, could be made dynamic later
+                    document.getElementById('data-directory').textContent = settings.data_dir || '-';
+                    
+                    // Set last updated time
+                    const now = new Date();
+                    lastUpdated.textContent = now.toLocaleString();
+                }
+            })
+            .catch(error => console.error('Error loading settings:', error));
+    }
+    
+    // Load database statistics
+    function loadDatabaseStatistics() {
+        fetch('/api/statistics')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    const stats = data.data;
+                    
+                    // Create stats HTML
+                    const statsHtml = `
+                        <table class="table table-borderless">
+                            <tr>
+                                <th scope="row">Cryptocurrencies</th>
+                                <td>${stats.symbol_count || 0}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Raw Trade Records</th>
+                                <td>${formatNumber(stats.raw_trade_count || 0)}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Aggregated Records</th>
+                                <td>${formatNumber(stats.aggregated_count || 0)}</td>
+                            </tr>
+                            <tr>
+                                <th scope="row">Date Range</th>
+                                <td>${getDateRange(stats.raw_trade_date_range)}</td>
+                            </tr>
+                        </table>
+                    `;
+                    
+                    databaseStats.innerHTML = statsHtml;
+                } else {
+                    databaseStats.innerHTML = '<p class="text-center text-muted">Unable to load statistics</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error loading database statistics:', error);
+                databaseStats.innerHTML = '<p class="text-center text-muted">Unable to load statistics</p>';
+            });
+    }
+    
+    // Handle general settings form submission
+    function handleGeneralSettingsSubmit(event) {
+        event.preventDefault();
+        
+        // In a real application, you would save these settings
+        showSuccessToast();
+    }
+    
+    // Handle download settings form submission
+    function handleDownloadSettingsSubmit(event) {
+        event.preventDefault();
+        
+        // Get form values
+        const downloadThreads = document.getElementById('download-threads').value;
+        
+        // Prepare settings to update
+        const settings = {
+            download_threads: parseInt(downloadThreads)
+        };
+        
+        // Update settings
+        updateSettings(settings);
+    }
+    
+    // Handle data settings form submission
+    function handleDataSettingsSubmit(event) {
+        event.preventDefault();
+        
+        // Get form values
+        const dataRetentionDays = document.getElementById('data-retention-days').value;
+        
+        // Prepare settings to update
+        const settings = {
+            data_retention_days: parseInt(dataRetentionDays)
+        };
+        
+        // Update settings
+        updateSettings(settings);
+    }
+    
+    // Handle notification settings form submission
+    function handleNotificationSettingsSubmit(event) {
+        event.preventDefault();
+        
+        // In a real application, you would save these settings
+        showSuccessToast();
+    }
+    
+    // Update settings
+    function updateSettings(settings) {
+        fetch('/api/settings', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(settings)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showSuccessToast();
+                
+                // Refresh database statistics after updating data retention
+                if ('data_retention_days' in settings) {
+                    setTimeout(loadDatabaseStatistics, 1000);
+                }
+            } else {
+                alert('Error updating settings: ' + data.data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error updating settings:', error);
+            alert('An error occurred while updating settings');
+        });
+    }
+    
+    // Cancel all downloads
+    function cancelAllDownloads() {
+        // In a real application, you would implement this functionality
+        alert('This functionality would cancel all active downloads');
+    }
+    
+    // Cleanup data now
+    function cleanupDataNow() {
+        if (confirm('Are you sure you want to cleanup old data now? This action cannot be undone.')) {
+            // Get current retention days
+            const retentionDays = document.getElementById('data-retention-days').value;
+            
+            // Update settings to trigger cleanup
+            updateSettings({
+                data_retention_days: parseInt(retentionDays)
+            });
+        }
+    }
+    
+    // Test notification
+    function testNotification(message) {
+        // Request permission for notifications
+        if ('Notification' in window && Notification.permission === 'default') {
+            Notification.requestPermission();
+        }
+        
+        // Show browser notification if permission is granted
+        if ('Notification' in window && Notification.permission === 'granted') {
+            new Notification('Cryptocurrency Data Processor', {
+                body: message,
+                icon: '/static/img/favicon.ico'
+            });
+        } else {
+            // Fallback to alert
+            alert(`Test notification: ${message}`);
+        }
+    }
+    
+    // Show success toast
+    function showSuccessToast() {
+        successToast.show();
+    }
+    
+    // Format large numbers
+    function formatNumber(num) {
+        if (num >= 1000000) {
+            return (num / 1000000).toFixed(1) + 'M';
+        }
+        if (num >= 1000) {
+            return (num / 1000).toFixed(1) + 'K';
+        }
+        return num.toString();
+    }
+    
+    // Get date range string
+    function getDateRange(dateRange) {
+        if (!dateRange || !dateRange.min || !dateRange.max) {
+            return 'No data available';
+        }
+        
+        const minDate = new Date(dateRange.min).toLocaleDateString();
+        const maxDate = new Date(dateRange.max).toLocaleDateString();
+        
+        return `${minDate} - ${maxDate}`;
+    }
+</script>
+{% endblock %}

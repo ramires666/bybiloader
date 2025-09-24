@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  crypto-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto-data-processor
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - FLASK_ENV=development
+      - PYTHONPATH=/app
+      - DATA_DIR=/app/data
+      - CONFIG_DIR=/app/config
+      - LOG_LEVEL=INFO
+      - DATABASE_URL=postgresql://crypto:cryptopass@db:5432/cryptocurrency_data
+    restart: unless-stopped
+    networks:
+      - crypto-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/api/coins"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    depends_on:
+      - db
+
+  db:
+    image: postgres:13
+    container_name: crypto-db
+    environment:
+      - POSTGRES_USER=crypto
+      - POSTGRES_PASSWORD=cryptopass
+      - POSTGRES_DB=cryptocurrency_data
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - crypto-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crypto -d cryptocurrency_data"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  scheduler:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crypto-scheduler
+    command: python -m app.main --full-pipeline
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+      - ./config:/app/config
+    environment:
+      - PYTHONPATH=/app
+      - DATA_DIR=/app/data
+      - CONFIG_DIR=/app/config
+      - LOG_LEVEL=INFO
+      - DATABASE_URL=postgresql://crypto:cryptopass@db:5432/cryptocurrency_data
+    restart: unless-stopped
+    networks:
+      - crypto-network
+    depends_on:
+      - db
+      - crypto-app
+    profiles:
+      - scheduler
+
+networks:
+  crypto-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
+    driver: local
