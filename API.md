@@ -43,7 +43,81 @@ All API responses follow a consistent JSON format:
 
 ## Endpoints
 
-### Get Available Cryptocurrencies
+### Job Control
+
+Manage background jobs like data download and processing.
+
+**Get All Job Statuses**
+
+**Endpoint:** `GET /jobs`
+
+**Example Request:**
+```bash
+curl http://localhost:5000/api/jobs
+```
+
+**Example Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "download": {
+      "name": "download",
+      "state": "IDLE",
+      "is_alive": false
+    },
+    "process": {
+      "name": "process",
+      "state": "IDLE",
+      "is_alive": false
+    }
+  }
+}
+```
+
+**Start a Job**
+
+**Endpoint:** `POST /job/<string:job_name>/start`
+
+**Path Parameters:**
+- `job_name` (required): Name of the job to start (e.g., `download`, `process`)
+
+**Example Request:**
+```bash
+curl -X POST http://localhost:5000/api/job/download/start
+```
+
+**Example Response:**
+```json
+{
+  "status": "success",
+  "message": "Job download started."
+}
+```
+
+**Cancel a Job**
+
+**Endpoint:** `POST /job/<string:job_name>/cancel`
+
+**Path Parameters:**
+- `job_name` (required): Name of the job to cancel
+
+**Example Request:**
+```bash
+curl -X POST http://localhost:5000/api/job/download/cancel
+```
+
+**Example Response:**
+```json
+{
+  "status": "success",
+  "message": "Job download cancelled."
+}
+```
+
+### Data Retrieval
+
+**Get Available Cryptocurrencies**
 
 Get a list of available cryptocurrencies.
 
@@ -67,71 +141,7 @@ curl http://localhost:5000/api/coins
 }
 ```
 
-### Trigger Data Download
-
-Trigger data download for specific cryptocurrencies or all cryptocurrencies.
-
-**Endpoint:** `POST /download`
-
-**Request Body:**
-```json
-{
-  "symbol": "BTCUSD"  // Optional, if not provided downloads all
-}
-```
-
-**Example Request:**
-```bash
-# Download all cryptocurrencies
-curl -X POST http://localhost:5000/api/download
-
-# Download specific cryptocurrency
-curl -X POST -H "Content-Type: application/json" -d '{"symbol": "BTCUSD"}' http://localhost:5000/api/download
-```
-
-**Example Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "success": true,
-    "symbol": "BTCUSD",
-    "message": "Download for BTCUSD completed"
-  }
-}
-```
-
-### Get Download Progress
-
-Get the current download progress.
-
-**Endpoint:** `GET /download/progress`
-
-**Example Request:**
-```bash
-curl http://localhost:5000/api/download/progress
-```
-
-**Example Response:**
-```json
-{
-  "status": "success",
-  "data": {
-    "total_symbols": 10,
-    "downloaded_symbols": 5,
-    "progress_percent": 50.0,
-    "symbols_with_data": [
-      "BTCUSD",
-      "ETHUSD",
-      "XRPUSD",
-      "EOSUSD",
-      "LTCUSD"
-    ]
-  }
-}
-```
-
-### Get Raw Trade Data
+**Get Raw Trade Data**
 
 Get raw trade data by symbol and time range.
 
@@ -174,7 +184,7 @@ curl "http://localhost:5000/api/trades?symbol=BTCUSD&start_time=2023-01-01T00:00
 }
 ```
 
-### Get Aggregated Data
+**Get Aggregated Data**
 
 Get aggregated minute-level data by symbol and time range.
 
@@ -215,7 +225,77 @@ curl "http://localhost:5000/api/aggregates?symbol=BTCUSD&start_time=2023-01-01T0
 }
 ```
 
-### Get Application Statistics
+### Data Download
+
+**Trigger Data Download**
+
+Trigger data download for specific cryptocurrencies or all cryptocurrencies.
+
+**Endpoint:** `POST /download`
+
+**Request Body:**
+```json
+{
+  "symbol": "BTCUSD",  // Optional, if not provided downloads all
+  "start_date": "2022-01-01",  // Optional, start date for filtering files
+  "end_date": "2022-12-31"  // Optional, end date for filtering files
+}
+```
+
+**Example Request:**
+```bash
+# Download all cryptocurrencies
+curl -X POST http://localhost:5000/api/download
+
+# Download specific cryptocurrency
+curl -X POST -H "Content-Type: application/json" -d '{"symbol": "BTCUSD"}' http://localhost:5000/api/download
+```
+
+**Example Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "success": true,
+    "symbol": "BTCUSD",
+    "message": "Download for BTCUSD completed"
+  }
+}
+```
+
+**Get Download Progress**
+
+Get the current download progress.
+
+**Endpoint:** `GET /download/progress`
+
+**Example Request:**
+```bash
+curl http://localhost:5000/api/download/progress
+```
+
+**Example Response:**
+```json
+{
+  "status": "success",
+  "data": {
+    "total_symbols": 10,
+    "downloaded_symbols": 5,
+    "progress_percent": 50.0,
+    "symbols_with_data": [
+      "BTCUSD",
+      "ETHUSD",
+      "XRPUSD",
+      "EOSUSD",
+      "LTCUSD"
+    ]
+  }
+}
+```
+
+### Application Settings
+
+**Get Application Statistics**
 
 Get statistics about the stored data.
 
@@ -231,17 +311,22 @@ curl http://localhost:5000/api/statistics
 {
   "status": "success",
   "data": {
-    "total_symbols": 5,
-    "total_raw_records": 1000000,
-    "total_aggregated_records": 50000,
-    "earliest_timestamp": "2023-01-01T00:00:00",
-    "latest_timestamp": "2023-01-31T23:59:59",
-    "database_size_mb": 150.5
+    "raw_trade_count": 1000000,
+    "aggregated_count": 50000,
+    "symbol_count": 5,
+    "raw_trade_date_range": {
+      "min": "2023-01-01T00:00:00",
+      "max": "2023-01-31T23:59:59"
+    },
+    "aggregated_date_range": {
+      "min": "2023-01-01T00:00:00",
+      "max": "2023-01-31T23:59:59"
+    }
   }
 }
 ```
 
-### Get Application Settings
+**Get Application Settings**
 
 Get current application settings.
 
@@ -259,12 +344,12 @@ curl http://localhost:5000/api/settings
   "data": {
     "download_threads": 10,
     "data_retention_days": 30,
-    "data_dir": "/app/data"
+    "data_dir": "data"
   }
 }
 ```
 
-### Update Application Settings
+**Update Application Settings**
 
 Update application settings.
 
@@ -320,6 +405,10 @@ curl -X POST -H "Content-Type: application/json" -d '{"download_threads": 20, "d
 | `buy_volume` | number | Total buy volume for the minute |
 | `sell_volume` | number | Total sell volume for the minute |
 | `net_volume` | number | Net volume (buy_volume - sell_volume) for the minute |
+| `open_price` | number | Opening price (first trade price) for the minute |
+| `high_price` | number | Highest price in the minute |
+| `low_price` | number | Lowest price in the minute |
+| `close_price` | number | Closing price (last trade price) for the minute |
 
 ## Error Handling
 
@@ -394,6 +483,14 @@ print(f"Download result: {result['message']}")
 response = requests.get(f"{base_url}/statistics")
 stats = response.json()['data']
 print(f"Database statistics: {stats}")
+
+# Start a job
+response = requests.post(f"{base_url}/job/download/start")
+print(f"Start job result: {response.json()['message']}")
+
+# Get job statuses
+response = requests.get(f"{base_url}/jobs")
+print(f"Job statuses: {response.json()['data']}")
 ```
 
 ### JavaScript Example
@@ -465,3 +562,20 @@ fetch(`${baseUrl}/coins`)
   .catch(error => {
     console.error('Error:', error);
   });
+
+// Start a job
+fetch(`${baseUrl}/job/download/start`, {
+  method: 'POST',
+})
+.then(response => response.json())
+.then(data => {
+  console.log('Start job result:', data.message);
+});
+
+// Get job statuses
+fetch(`${baseUrl}/jobs`)
+.then(response => response.json())
+.then(data => {
+  console.log('Job statuses:', data.data);
+});
+```

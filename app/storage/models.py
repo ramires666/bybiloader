@@ -138,6 +138,7 @@ class AggregatedMinuteData(Base):
     
     @classmethod
     def from_dict(cls, data: dict) -> 'AggregatedMinuteData':
+        print(f"DEBUG: AggregatedMinuteData.from_dict called with data: {data}")
         """
         Create model instance from dictionary.
 
@@ -154,14 +155,14 @@ class AggregatedMinuteData(Base):
 
         return cls(
             timestamp=timestamp,
-            symbol=data.get('symbol'),
-            buy_volume=data.get('buy_volume'),
-            sell_volume=data.get('sell_volume'),
-            net_volume=data.get('net_volume'),
-            open_price=data.get('open_price'),
-            high_price=data.get('high_price'),
-            low_price=data.get('low_price'),
-            close_price=data.get('close_price')
+            symbol=data.get('symbol', None),
+            buy_volume=data.get('buy_volume', None),
+            sell_volume=data.get('sell_volume', None),
+            net_volume=data.get('net_volume', None),
+            open_price=data.get('open_price', None),
+            high_price=data.get('high_price', None),
+            low_price=data.get('low_price', None),
+            close_price=data.get('close_price', None)
         )
     
     def __repr__(self) -> str:

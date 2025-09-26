@@ -1,0 +1,21 @@
+============================= test session starts ==============================
+platform linux -- Python 3.9.23, pytest-6.2.5, py-1.11.0, pluggy-1.6.0
+rootdir: /app
+plugins: timeout-2.1.0, cov-2.12.1
+collected 227 items
+
+tests/test_integration.py ..FF..F...                                     [  4%]
+tests/test_jobs.py ......                                                [  7%]
+tests/test_performance.py .FF....                                        [ 10%]
+tests/unit/test_cli_parser.py ......                                     [ 12%]
+tests/unit/test_cli_runner.py .......                                    [ 15%]
+tests/unit/test_downloader.py .........                                  [ 19%]
+tests/unit/test_downloader_client.py ....                                [ 21%]
+tests/unit/test_downloader_downloader.py .........                       [ 25%]
+tests/unit/test_downloader_progress.py ............                      [ 30%]
+tests/unit/test_downloader_validator.py ........                         [ 34%]
+tests/unit/test_manager.py .....                                         [ 36%]
+tests/unit/test_processor_aggregation.py ...........F.....               [ 44%]
+tests/unit/test_processor_aggregator.py F...                             [ 45%]
+tests/unit/test_processor_parser.py .........                            [ 49%]
+tests/unit/test_processor_processor.py .

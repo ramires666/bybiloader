@@ -16,11 +16,12 @@ A comprehensive application for downloading, processing, and storing cryptocurre
 
 The application consists of the following main components:
 
-1. **Downloader** (`app/downloader/`): Downloads cryptocurrency trade data from Bybit
-2. **Processor** (`app/processor/`): Processes raw trade data into aggregated minute-level data
-3. **Storage** (`app/storage/`): Manages data storage and retrieval
-4. **Web Interface** (`app/web/`): Provides a web-based user interface
-5. **Application Manager** (`app/manager.py`): Coordinates all components and manages scheduled operations
+1. **Downloader** (`app/downloader/`): Downloads cryptocurrency trade data from Bybit. Now modularized with `BybitClient`, `ProgressManager`, and `FileValidator`.
+2. **Processor** (`app/processor/`): Processes raw trade data into aggregated minute-level data. Now modularized with `CsvReader`, `TradeParser`, `NumbaAggregator`, and `ResultSaver`.
+3. **Storage** (`app/storage/`): Manages data storage and retrieval.
+4. **Web Interface** (`app/web/`): Provides a web-based user interface. API endpoints are now split into `job_api`, `download_api`, `data_api`, and `settings_api`.
+5. **Application Manager** (`app/manager.py`): Coordinates all components and manages scheduled operations.
+6. **CLI** (`app/cli/`): Command-line interface components, including `ArgParser` and `CliRunner`.
 
 ## Installation
 
@@ -92,7 +93,7 @@ python -m app.main --download-only
 # Process data only
 python -m app.main --process-only
 
-# Run storage operations only
+# Run storage operations only (triggers data cleanup)
 python -m app.main --storage-only
 
 # Run web interface only
@@ -173,6 +174,12 @@ curl http://localhost:5000/api/settings
 
 # Update application settings
 curl -X POST -H "Content-Type: application/json" -d '{"download_threads": 20, "data_retention_days": 60}' http://localhost:5000/api/settings
+
+# Start a job
+curl -X POST http://localhost:5000/api/job/download/start
+
+# Get job statuses
+curl http://localhost:5000/api/jobs
 ```
 
 ## Configuration
@@ -243,6 +250,10 @@ The application processes raw trade data into aggregated minute-level data with 
 - `buy_volume`: Total buy volume for the minute
 - `sell_volume`: Total sell volume for the minute
 - `net_volume`: Net volume (buy_volume - sell_volume) for the minute
+- `open_price`: Opening price (first trade price) for the minute
+- `high_price`: Highest price in the minute
+- `low_price`: Lowest price in the minute
+- `close_price`: Closing price (last trade price) for the minute
 
 ## Troubleshooting
 

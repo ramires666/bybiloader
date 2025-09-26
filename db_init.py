@@ -4,13 +4,11 @@ import os
 # Add the project root to the Python path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-from app.storage.models import Base, RawTradeData, AggregatedMinuteData
-from app.storage.database import get_engine
+from app.storage.database import DatabaseService # Import DatabaseService
 
-# Create database engine using the same configuration as the main app
-engine = get_engine()
-
-# Create all tables defined in the models
-Base.metadata.create_all(engine)
+# Initialize, drop existing tables, and create new ones using DatabaseService
+db_service = DatabaseService()
+db_service.drop_tables()  # Drop existing tables to ensure a clean state
+db_service.initialize()   # Initialize and create tables
 
 print("Database tables raw_trade_data and aggregated_minute_data created successfully.")

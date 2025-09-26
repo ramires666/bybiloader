@@ -190,7 +190,11 @@ class DataAggregator:
                         symbol=symbol,
                         buy_volume=0.0,
                         sell_volume=0.0,
-                        net_volume=0.0
+                        net_volume=0.0,
+                        open_price=0.0,
+                        high_price=0.0,
+                        low_price=0.0,
+                        close_price=0.0
                     ))
             
             current_time += timedelta(minutes=1)

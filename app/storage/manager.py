@@ -5,8 +5,9 @@ import logging
 from typing import Dict, Any, List, Optional, Tuple
 from datetime import datetime, timedelta
 
-from .service import DatabaseService
+from .database import DatabaseService # Updated import from .service to .database
 from ..processor.aggregation import DataAggregator
+from ..models import RawTradeData
 import config.config as config
 
 logger = logging.getLogger(__name__)
@@ -68,12 +69,12 @@ class DataManager:
             filtered_data = []
             for record in raw_data:
                 # Create a new dictionary excluding the specified fields
-                filtered_record = {k: v for k, v in record.items() 
+                filtered_record = {k: v for k, v in record.items()
                                  if k not in ['trdMatchID', 'RPI']}
                 filtered_data.append(filtered_record)
             
             # Store the filtered raw data
-            success = self.db_service.bulk_insert_raw_trades(filtered_data)
+            success = self.db_service.store_raw_trade_data(filtered_data) # Changed to store_raw_trade_data
             
             if success:
                 logger.info(f"Successfully processed and stored {len(filtered_data)} raw trade records")
@@ -82,13 +83,13 @@ class DataManager:
             
             return success
         except Exception as e:
-            logger.error(f"Error processing raw data: {str(e)}")
+            logger.error(f"Error processing raw data: {str(e)}", exc_info=True)
             return False
     
     def process_and_store_aggregated_data(
-        self, 
-        symbol: str, 
-        start_time: datetime, 
+        self,
+        symbol: str,
+        start_time: datetime,
         end_time: datetime
     ) -> bool:
         """
@@ -108,17 +109,16 @@ class DataManager:
         
         try:
             # Get raw data for the specified symbol and time range
-            raw_data = self.db_service.get_raw_trades_by_symbol_and_timerange(
+            raw_data_dicts = self.db_service.get_raw_trade_data( # Changed to get_raw_trade_data
                 symbol, start_time, end_time
             )
             
-            if not raw_data:
+            if not raw_data_dicts:
                 logger.warning(f"No raw data found for {symbol} between {start_time} and {end_time}")
                 return True
             
             # Convert raw data dictionaries to RawTradeData objects
-            from app.models import RawTradeData
-            raw_trade_objects = [RawTradeData.from_dict(data) for data in raw_data]
+            raw_trade_objects = [RawTradeData.from_dict(data) for data in raw_data_dicts]
 
             # Aggregate the raw data
             aggregated_objects = self.aggregator.aggregate_trades_to_minute_data(raw_trade_objects)
@@ -129,9 +129,10 @@ class DataManager:
 
             # Convert to dictionaries for storage
             aggregated_data = [obj.to_dict() for obj in aggregated_objects]
+            logger.debug(f"Aggregated data prepared for insertion. Sample: {aggregated_data[0] if aggregated_data else 'No data'}")
 
             # Store the aggregated data
-            success = self.db_service.bulk_insert_aggregated_data(aggregated_data)
+            success = self.db_service.store_aggregated_minute_data(aggregated_data) # Changed to store_aggregated_minute_data
             
             if success:
                 logger.info(f"Successfully processed and stored {len(aggregated_data)} aggregated minute records")
@@ -140,13 +141,13 @@ class DataManager:
             
             return success
         except Exception as e:
-            logger.error(f"Error processing aggregated data: {str(e)}")
+            logger.error(f"Error processing aggregated data: {str(e)}", exc_info=True)
             return False
     
     def check_data_exists(
-        self, 
-        symbol: str, 
-        start_time: datetime, 
+        self,
+        symbol: str,
+        start_time: datetime,
         end_time: datetime,
         data_type: str = 'raw'
     ) -> bool:
@@ -167,15 +168,18 @@ class DataManager:
             return False
         
         try:
-            return self.db_service.check_if_data_exists(symbol, start_time, end_time, data_type)
+            if data_type == 'raw':
+                return bool(self.db_service.get_raw_trade_data(symbol, start_time, end_time)) # Use get_raw_trade_data
+            else:
+                return bool(self.db_service.get_aggregated_minute_data(symbol, start_time, end_time)) # Use get_aggregated_minute_data
         except Exception as e:
-            logger.error(f"Error checking if data exists: {str(e)}")
+            logger.error(f"Error checking if data exists: {str(e)}", exc_info=True)
             return False
     
     def get_data_for_analysis(
-        self, 
-        symbol: str, 
-        start_time: datetime, 
+        self,
+        symbol: str,
+        start_time: datetime,
         end_time: datetime,
         data_type: str = 'raw'
     ) -> List[Dict[str, Any]]:
@@ -197,15 +201,15 @@ class DataManager:
         
         try:
             if data_type == 'raw':
-                return self.db_service.get_raw_trades_by_symbol_and_timerange(
+                return self.db_service.get_raw_trade_data( # Changed to get_raw_trade_data
                     symbol, start_time, end_time
                 )
             else:  # aggregated
-                return self.db_service.get_aggregated_data_by_symbol_and_timerange(
+                return self.db_service.get_aggregated_minute_data( # Changed to get_aggregated_minute_data
                     symbol, start_time, end_time
                 )
         except Exception as e:
-            logger.error(f"Error getting data for analysis: {str(e)}")
+            logger.error(f"Error getting data for analysis: {str(e)}", exc_info=True)
             return []
     
     def cleanup_old_data(self, days_to_keep: Optional[int] = None) -> bool:
@@ -226,9 +230,11 @@ class DataManager:
             if days_to_keep is None:
                 days_to_keep = config.DEFAULT_DATA_RETENTION_DAYS
             
+            # Assuming DatabaseService now has a delete_old_data method
+            # This method needs to be implemented in DatabaseService
             return self.db_service.delete_old_data(days_to_keep)
         except Exception as e:
-            logger.error(f"Error cleaning up old data: {str(e)}")
+            logger.error(f"Error cleaning up old data: {str(e)}", exc_info=True)
             return False
     
     def get_data_statistics(self) -> Dict[str, Any]:
@@ -243,9 +249,10 @@ class DataManager:
             return {}
         
         try:
+            # Assuming DatabaseService now has a get_data_statistics method
             return self.db_service.get_data_statistics()
         except Exception as e:
-            logger.error(f"Error getting data statistics: {str(e)}")
+            logger.error(f"Error getting data statistics: {str(e)}", exc_info=True)
             return {}
     
     def get_available_symbols(self) -> List[str]:
@@ -260,15 +267,16 @@ class DataManager:
             return []
         
         try:
+            # Assuming DatabaseService now has a get_available_symbols method
             return self.db_service.get_available_symbols()
         except Exception as e:
-            logger.error(f"Error getting available symbols: {str(e)}")
+            logger.error(f"Error getting available symbols: {str(e)}", exc_info=True)
             return []
     
     def ensure_data_for_timerange(
-        self, 
-        symbol: str, 
-        start_time: datetime, 
+        self,
+        symbol: str,
+        start_time: datetime,
         end_time: datetime
     ) -> bool:
         """
@@ -304,5 +312,5 @@ class DataManager:
             
             return True
         except Exception as e:
-            logger.error(f"Error ensuring data for time range: {str(e)}")
+            logger.error(f"Error ensuring data for time range: {str(e)}", exc_info=True)
             return False

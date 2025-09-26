@@ -7,24 +7,10 @@ This module defines data structures for raw trade data and aggregated minute-lev
 from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Dict, Optional, Union
-import pandas as pd
-from app.utils import round_timestamp_to_minute
-import pandas as pd
-
+from app.utils import round_timestamp_to_minute, convert_to_datetime
 
 @dataclass
 class RawTradeData:
-    """
-    Model for raw trade data (excluding 'trdMatchID' and 'RPI').
-    
-    Attributes:
-        timestamp: Trade timestamp in datetime format
-        symbol: Cryptocurrency symbol (e.g., 'BTCUSD')
-        side: Trade side ('Buy' or 'Sell')
-        size: Trade size
-        price: Trade price
-        tick_direction: Tick direction indicator
-    """
     timestamp: datetime
     symbol: str
     side: str
@@ -34,17 +20,8 @@ class RawTradeData:
     
     @classmethod
     def from_dict(cls, data: Dict) -> 'RawTradeData':
-        """
-        Create a RawTradeData instance from a dictionary.
-        
-        Args:
-            data: Dictionary containing trade data
-            
-        Returns:
-            RawTradeData instance
-        """
         return cls(
-            timestamp=pd.to_datetime(data['timestamp'], unit='s'),
+            timestamp=convert_to_datetime(data['timestamp']),
             symbol=data['symbol'],
             side=data['side'],
             size=float(data['size']),

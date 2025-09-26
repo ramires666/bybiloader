@@ -28,5 +28,7 @@ DB_POOL_RECYCLE = 3600  # seconds
 # SQL echo for debugging (set to True to see SQL queries)
 DB_ECHO_SQL = False
 
-# Data retention settings
+# Data processing settings
+import os
+PROCESSOR_WORKERS = os.cpu_count()
 DEFAULT_DATA_RETENTION_DAYS = 30  # Keep data for 30 days by default
