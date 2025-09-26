@@ -5,6 +5,8 @@ from unittest.mock import patch, MagicMock
 from datetime import datetime, timedelta, date
 
 from app.storage.models import RawTradeData, AggregatedMinuteData
+from app.storage.database import DatabaseService as CoreDatabaseService
+from app.storage.service import DatabaseService
 from app.downloader.downloader import CryptoDataDownloader
 from app.processor.processor import DataProcessor
 from app.storage.manager import DataManager
@@ -13,6 +15,10 @@ from app.web.services.data_service import DataService
 from app.web.services.download_service import DownloadService
 from app.web.services.processing_service import ProcessingService
 from app.web.services.settings_service import SettingsService
+from app.processor.reader import CsvReader
+from app.processor.parser import TradeParser
+from app.processor.aggregator import NumbaAggregator
+from app.processor.saver import ResultSaver
 
 from app.manager import ApplicationManager
 from config.config import (
@@ -34,6 +40,7 @@ class TestApplicationIntegration(unittest.TestCase):
         
         # Create mock services
         self.mock_data_manager = MagicMock(spec=DataManager)
+        self.mock_data_manager.db_service = MagicMock(spec=DatabaseService) # Correctly mock db_service
         self.mock_downloader = MagicMock(spec=CryptoDataDownloader)
         self.mock_data_service = MagicMock(spec=DataService)
         self.mock_settings_service = MagicMock(spec=SettingsService)
